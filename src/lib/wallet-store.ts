@@ -20,6 +20,9 @@ interface WalletConnectionState {
    */
   isConnected: boolean | null;
   setConnected: (connected: boolean | null) => void;
+  publicKey: string | null;
+  setPublicKey: (publicKey: string | null) => void;
+  disconnect: () => void;
 }
 
 /**
@@ -30,13 +33,7 @@ interface WalletConnectionState {
 export function useWalletDisconnected(): boolean {
   return useWalletStore((s) => s.isConnected === false);
 }
-export interface WalletState {
-  publicKey: string | null;
-  isConnected: boolean;
-  setPublicKey: (publicKey: string | null) => void;
-  setConnected: (isConnected: boolean) => void;
-  disconnect: () => void;
-}
+
 
 function unavailableStorage(): Storage {
   return {
@@ -58,13 +55,13 @@ function safeStorage(): Storage {
   }
 }
 
-export const useWalletStore = create<WalletState>()(
+export const useWalletStore = create<WalletConnectionState>()(
   persist(
     (set) => ({
+      isConnected: null,
       publicKey: null,
-      isConnected: false,
-      setPublicKey: (publicKey) => set({ publicKey, isConnected: Boolean(publicKey) }),
       setConnected: (isConnected) => set({ isConnected }),
+      setPublicKey: (publicKey) => set({ publicKey, isConnected: publicKey ? true : false }),
       disconnect: () => set({ publicKey: null, isConnected: false }),
     }),
     {
@@ -72,12 +69,12 @@ export const useWalletStore = create<WalletState>()(
       storage: createJSONStorage(() => safeStorage()),
       version: 1,
       merge: (persisted, current) => {
-        const state = persisted as Partial<WalletState> | null | undefined;
+        const state = persisted as Partial<WalletConnectionState> | null | undefined;
         const publicKey = typeof state?.publicKey === "string" ? state.publicKey : null;
         return {
           ...current,
           publicKey,
-          isConnected: Boolean(publicKey),
+          isConnected: publicKey ? true : (state?.isConnected ?? null),
         };
       },
     }
