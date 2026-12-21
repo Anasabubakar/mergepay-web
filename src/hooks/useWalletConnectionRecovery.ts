@@ -78,6 +78,8 @@ export function useWalletConnectionRecovery(): UseWalletConnectionRecoveryResult
   const setActiveWalletPublicKey = useAuth((s) => s.setActiveWalletPublicKey);
   const setConnected = useWalletStore((s) => s.setConnected);
 
+
+
   const attemptRecovery = useCallback(async () => {
     if (cancelledRef.current) return;
     setStatus("checking");
